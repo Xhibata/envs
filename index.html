@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pagina Inicial</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f4f4;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        header {
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        nav {
+            background: #34495e;
+            padding: 10px;
+            text-align: center;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin: 0 15px;
+        }
+
+        main {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            padding: 40px;
+        }
+
+        main h1 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        main p {
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 35px;
+        }
+
+        button {
+            border: none;
+            padding: 12px 30px;
+            color: white;
+            cursor: pointer;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: 0.3s;
+        }
+
+        .cadastro {
+            background: #27ae60;
+        }
+
+        .cadastro:hover {
+            background: #219150;
+        }
+
+        .login {
+            background: #3498db;
+        }
+
+        .login:hover {
+            background: #2980b9;
+        }
+
+        .alunos {
+            width: 100%;
+            max-width: 900px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .alunos-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding: 18px 20px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .alunos-header h2 {
+            color: #333;
+            font-size: 22px;
+        }
+
+        #total-alunos {
+            color: #666;
+            font-weight: bold;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 14px 16px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+            color: #333;
+            white-space: nowrap;
+        }
+
+        th {
+            background: #f8f8f8;
+            color: #2c3e50;
+        }
+
+        tbody tr {
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        tbody tr:hover {
+            background: #eef6ff;
+        }
+
+        .status {
+            padding: 16px 20px;
+            color: #666;
+            margin: 0;
+        }
+
+        .erro {
+            color: #c0392b;
+        }
+
+        footer {
+            background: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h2>Meu Sistema</h2>
+    </header>
+
+    <nav>
+        <a href="#">Inicio</a>
+        <a href="#">Sobre</a>
+        <a href="#">Contato</a>
+    </nav>
+
+    <main>
+        <h1>Bem-vindo!</h1>
+        <p>Escolha uma opcao para continuar.</p>
+
+        <div class="buttons">
+            <button class="cadastro" onclick="window.location.href='cadastro.html'">
+                Cadastrar
+            </button>
+
+            <button class="login" onclick="window.location.href='login.html'">
+                Login
+            </button>
+        </div>
+
+        <section class="alunos">
+            <div class="alunos-header">
+                <h2>Estudantes</h2>
+                <span id="total-alunos">Total: 0</span>
+            </div>
+
+            <p id="status-alunos" class="status">Carregando estudantes...</p>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nome</th>
+                            <th>Email</th>
+                            <th>Idade</th>
+                            <th>Criado em</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabela-alunos"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Meu Sistema</p>
+    </footer>
+
+    <script>
+        const tabelaAlunos = document.getElementById('tabela-alunos');
+        const totalAlunos = document.getElementById('total-alunos');
+        const statusAlunos = document.getElementById('status-alunos');
+
+        function formatarData(data) {
+            return new Intl.DateTimeFormat('pt-BR', {
+                dateStyle: 'short',
+                timeStyle: 'short'
+            }).format(new Date(data));
+        }
+
+        function criarCelula(valor) {
+            const celula = document.createElement('td');
+            celula.textContent = valor;
+            return celula;
+        }
+
+        async function carregarEstudantes() {
+            try {
+                const resposta = await fetch('http://localhost:8000/estudantes');
+
+                if (!resposta.ok) {
+                    throw new Error('Nao foi possivel carregar os estudantes.');
+                }
+
+                const dados = await resposta.json();
+                const estudantes = dados.objetos || [];
+
+                totalAlunos.textContent = `Total: ${dados['total de alunos'] || estudantes.length}`;
+                tabelaAlunos.innerHTML = '';
+
+                estudantes.forEach((estudante) => {
+                    const linha = document.createElement('tr');
+                    linha.addEventListener('click', () => {
+                        window.location.href = `estudante.html?id=${estudante.id}`;
+                    });
+
+                    linha.appendChild(criarCelula(estudante.id));
+                    linha.appendChild(criarCelula(estudante.nome));
+                    linha.appendChild(criarCelula(estudante.email));
+                    linha.appendChild(criarCelula(estudante.idade));
+                    linha.appendChild(criarCelula(formatarData(estudante.criado_em)));
+
+                    tabelaAlunos.appendChild(linha);
+                });
+
+                statusAlunos.style.display = estudantes.length ? 'none' : 'block';
+                statusAlunos.textContent = estudantes.length ? '' : 'Nenhum estudante encontrado.';
+            } catch (erro) {
+                statusAlunos.textContent = erro.message;
+                statusAlunos.classList.add('erro');
+            }
+        }
+
+        carregarEstudantes();
+    </script>
+
+</body>
+</html>

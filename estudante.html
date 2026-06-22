@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalhes do Estudante</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f4f4;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        header {
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        nav {
+            background: #34495e;
+            padding: 10px;
+            text-align: center;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin: 0 15px;
+        }
+
+        main {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+        }
+
+        .detalhes {
+            width: 100%;
+            max-width: 560px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .detalhes-header {
+            padding: 20px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .detalhes-header h1 {
+            color: #333;
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .detalhes-header p {
+            color: #666;
+        }
+
+        .dados {
+            padding: 20px;
+            display: grid;
+            gap: 14px;
+        }
+
+        .campo {
+            display: grid;
+            gap: 4px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .campo:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .campo span {
+            color: #666;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .campo strong {
+            color: #333;
+            font-size: 18px;
+            font-weight: normal;
+            overflow-wrap: anywhere;
+        }
+
+        .status {
+            padding: 20px;
+            color: #666;
+        }
+
+        .erro {
+            color: #c0392b;
+        }
+
+        .voltar {
+            display: inline-block;
+            margin-top: 20px;
+            background: #3498db;
+            color: white;
+            text-decoration: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            transition: 0.3s;
+        }
+
+        .voltar:hover {
+            background: #2980b9;
+        }
+
+        footer {
+            background: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h2>Meu Sistema</h2>
+    </header>
+
+    <nav>
+        <a href="index.html">Inicio</a>
+        <a href="#">Sobre</a>
+        <a href="#">Contato</a>
+    </nav>
+
+    <main>
+        <section class="detalhes">
+            <div class="detalhes-header">
+                <h1 id="titulo-estudante">Detalhes do estudante</h1>
+                <p id="mensagem-api">Carregando estudante...</p>
+                <a class="voltar" href="index.html">Voltar</a>
+            </div>
+
+            <p id="status-estudante" class="status">Buscando dados...</p>
+
+            <div id="dados-estudante" class="dados" hidden>
+                <div class="campo">
+                    <span>ID</span>
+                    <strong id="estudante-id"></strong>
+                </div>
+                <div class="campo">
+                    <span>Nome</span>
+                    <strong id="estudante-nome"></strong>
+                </div>
+                <div class="campo">
+                    <span>Email</span>
+                    <strong id="estudante-email"></strong>
+                </div>
+                <div class="campo">
+                    <span>Idade</span>
+                    <strong id="estudante-idade"></strong>
+                </div>
+                <div class="campo">
+                    <span>Criado em</span>
+                    <strong id="estudante-criado-em"></strong>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Meu Sistema</p>
+    </footer>
+
+    <script>
+        const parametros = new URLSearchParams(window.location.search);
+        const estudanteId = parametros.get('id');
+        const statusEstudante = document.getElementById('status-estudante');
+        const dadosEstudante = document.getElementById('dados-estudante');
+        const mensagemApi = document.getElementById('mensagem-api');
+        const tituloEstudante = document.getElementById('titulo-estudante');
+
+        function formatarData(data) {
+            return new Intl.DateTimeFormat('pt-BR', {
+                dateStyle: 'short',
+                timeStyle: 'short'
+            }).format(new Date(data));
+        }
+
+        function preencherCampo(id, valor) {
+            document.getElementById(id).textContent = valor;
+        }
+
+        async function carregarEstudante() {
+            if (!estudanteId) {
+                statusEstudante.textContent = 'ID do estudante nao informado.';
+                statusEstudante.classList.add('erro');
+                mensagemApi.textContent = 'Nao foi possivel buscar o estudante.';
+                return;
+            }
+
+            try {
+                const resposta = await fetch(`http://localhost:8000/estudantes/${estudanteId}`);
+
+                if (!resposta.ok) {
+                    throw new Error('Nao foi possivel carregar os dados do estudante.');
+                }
+
+                const dados = await resposta.json();
+                const estudante = dados.Objeto || dados.objeto;
+
+                if (!estudante) {
+                    throw new Error('Estudante nao encontrado.');
+                }
+
+                tituloEstudante.textContent = estudante.nome;
+                mensagemApi.textContent = dados.Mensagem || dados.mensagem || 'Estudante encontrado';
+                preencherCampo('estudante-id', estudante.id);
+                preencherCampo('estudante-nome', estudante.nome);
+                preencherCampo('estudante-email', estudante.email);
+                preencherCampo('estudante-idade', estudante.idade);
+                preencherCampo('estudante-criado-em', formatarData(estudante.criado_em));
+
+                statusEstudante.style.display = 'none';
+                dadosEstudante.hidden = false;
+            } catch (erro) {
+                statusEstudante.textContent = erro.message;
+                statusEstudante.classList.add('erro');
+                mensagemApi.textContent = 'Nao foi possivel buscar o estudante.';
+            }
+        }
+
+        carregarEstudante();
+    </script>
+
+</body>
+</html>

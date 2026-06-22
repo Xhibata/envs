@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f4f4;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        header {
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        nav {
+            background: #34495e;
+            padding: 10px;
+            text-align: center;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin: 0 15px;
+        }
+
+        main {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 460px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            padding: 28px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .descricao {
+            color: #666;
+            margin-bottom: 24px;
+        }
+
+        form {
+            display: grid;
+            gap: 16px;
+        }
+
+        label {
+            display: grid;
+            gap: 6px;
+            color: #333;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            padding: 12px;
+            font-size: 16px;
+            color: #333;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.15);
+        }
+
+        button {
+            border: none;
+            padding: 12px 30px;
+            background: #3498db;
+            color: white;
+            cursor: pointer;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #2980b9;
+        }
+
+        button:disabled {
+            background: #95a5a6;
+            cursor: not-allowed;
+        }
+
+        .mensagem {
+            margin-top: 18px;
+            color: #666;
+            font-weight: bold;
+        }
+
+        .sucesso {
+            color: #27ae60;
+        }
+
+        .erro {
+            color: #c0392b;
+        }
+
+        footer {
+            background: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h2>Meu Sistema</h2>
+    </header>
+
+    <nav>
+        <a href="index.html">Inicio</a>
+        <a href="cadastro.html">Cadastro</a>
+        <a href="#">Contato</a>
+    </nav>
+
+    <main>
+        <section class="login-card">
+            <h1>Login</h1>
+            <p class="descricao">Entre com seu email e senha.</p>
+
+            <form id="form-login">
+                <label>
+                    Email
+                    <input id="email" name="email" type="email" placeholder="joao@email.com" required>
+                </label>
+
+                <label>
+                    Senha
+                    <input id="senha" name="senha" type="password" placeholder="123456" required>
+                </label>
+
+                <button id="botao-login" type="submit">Entrar</button>
+            </form>
+
+            <p id="mensagem-login" class="mensagem"></p>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Meu Sistema</p>
+    </footer>
+
+    <script>
+        const formLogin = document.getElementById('form-login');
+        const botaoLogin = document.getElementById('botao-login');
+        const mensagemLogin = document.getElementById('mensagem-login');
+
+        function mostrarMensagem(texto, tipo) {
+            mensagemLogin.textContent = texto;
+            mensagemLogin.className = `mensagem ${tipo}`;
+        }
+
+        formLogin.addEventListener('submit', async (evento) => {
+            evento.preventDefault();
+
+            const credenciais = {
+                email: document.getElementById('email').value.trim(),
+                senha: document.getElementById('senha').value
+            };
+
+            botaoLogin.disabled = true;
+            botaoLogin.textContent = 'Entrando...';
+            mostrarMensagem('', '');
+
+            try {
+                const resposta = await fetch('http://localhost:8000/usuarios/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(credenciais)
+                });
+
+                if (!resposta.ok) {
+                    throw new Error('Email ou senha invalidos.');
+                }
+
+                const dados = await resposta.json();
+
+                if (!dados.access_token) {
+                    throw new Error('Token de acesso nao retornado pela API.');
+                }
+
+                localStorage.setItem('access_token', dados.access_token);
+                localStorage.setItem('token_type', dados.token_type || 'bearer');
+
+                mostrarMensagem('Login realizado com sucesso.', 'sucesso');
+                window.location.href = 'privada.html';
+            } catch (erro) {
+                mostrarMensagem(erro.message, 'erro');
+            } finally {
+                botaoLogin.disabled = false;
+                botaoLogin.textContent = 'Entrar';
+            }
+        });
+    </script>
+
+</body>
+</html>

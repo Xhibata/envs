@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Area Privada</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f4f4;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        header {
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        nav {
+            background: #34495e;
+            padding: 10px;
+            text-align: center;
+        }
+
+        nav a,
+        nav button {
+            color: white;
+            text-decoration: none;
+            margin: 0 15px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        main {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+        }
+
+        .privada-card {
+            width: 100%;
+            max-width: 620px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            padding: 28px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 12px;
+        }
+
+        p {
+            color: #666;
+            margin-bottom: 18px;
+        }
+
+        .token-box {
+            background: #f8f8f8;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            color: #333;
+            padding: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        footer {
+            background: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h2>Meu Sistema</h2>
+    </header>
+
+    <nav>
+        <a href="index.html">Inicio</a>
+        <button id="botao-sair" type="button">Sair</button>
+    </nav>
+
+    <main>
+        <section class="privada-card">
+            <h1>Area privada</h1>
+            <p>Login validado. O token de acesso esta salvo no localStorage.</p>
+            <div id="token-box" class="token-box"></div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Meu Sistema</p>
+    </footer>
+
+    <script>
+        const token = localStorage.getItem('access_token');
+        const tokenBox = document.getElementById('token-box');
+        const botaoSair = document.getElementById('botao-sair');
+
+        if (!token) {
+            window.location.href = 'login.html';
+        } else {
+            tokenBox.textContent = token;
+        }
+
+        botaoSair.addEventListener('click', () => {
+            localStorage.removeItem('access_token');
+            localStorage.removeItem('token_type');
+            window.location.href = 'login.html';
+        });
+    </script>
+
+</body>
+</html>

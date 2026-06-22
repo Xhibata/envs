@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f4f4;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        header {
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        nav {
+            background: #34495e;
+            padding: 10px;
+            text-align: center;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin: 0 15px;
+        }
+
+        main {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+        }
+
+        .cadastro-card {
+            width: 100%;
+            max-width: 460px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            padding: 28px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .descricao {
+            color: #666;
+            margin-bottom: 24px;
+        }
+
+        form {
+            display: grid;
+            gap: 16px;
+        }
+
+        label {
+            display: grid;
+            gap: 6px;
+            color: #333;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            padding: 12px;
+            font-size: 16px;
+            color: #333;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #27ae60;
+            box-shadow: 0 0 0 3px rgba(39, 174, 96, 0.15);
+        }
+
+        button {
+            border: none;
+            padding: 12px 30px;
+            background: #27ae60;
+            color: white;
+            cursor: pointer;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #219150;
+        }
+
+        button:disabled {
+            background: #95a5a6;
+            cursor: not-allowed;
+        }
+
+        .mensagem {
+            margin-top: 18px;
+            color: #666;
+            font-weight: bold;
+        }
+
+        .sucesso {
+            color: #27ae60;
+        }
+
+        .erro {
+            color: #c0392b;
+        }
+
+        footer {
+            background: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h2>Meu Sistema</h2>
+    </header>
+
+    <nav>
+        <a href="index.html">Inicio</a>
+        <a href="#">Sobre</a>
+        <a href="#">Contato</a>
+    </nav>
+
+    <main>
+        <section class="cadastro-card">
+            <h1>Cadastro</h1>
+            <p class="descricao">Preencha os dados para criar um usuario.</p>
+
+            <form id="form-cadastro">
+                <label>
+                    Nome
+                    <input id="nome" name="nome" type="text" placeholder="Joao Pedro" required>
+                </label>
+
+                <label>
+                    Email
+                    <input id="email" name="email" type="email" placeholder="joao@email.com" required>
+                </label>
+
+                <label>
+                    Senha
+                    <input id="senha" name="senha" type="password" placeholder="123456" required>
+                </label>
+
+                <button id="botao-cadastro" type="submit">Cadastrar</button>
+            </form>
+
+            <p id="mensagem-cadastro" class="mensagem"></p>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Meu Sistema</p>
+    </footer>
+
+    <script>
+        const formCadastro = document.getElementById('form-cadastro');
+        const botaoCadastro = document.getElementById('botao-cadastro');
+        const mensagemCadastro = document.getElementById('mensagem-cadastro');
+
+        function mostrarMensagem(texto, tipo) {
+            mensagemCadastro.textContent = texto;
+            mensagemCadastro.className = `mensagem ${tipo}`;
+        }
+
+        formCadastro.addEventListener('submit', async (evento) => {
+            evento.preventDefault();
+
+            const usuario = {
+                nome: document.getElementById('nome').value.trim(),
+                email: document.getElementById('email').value.trim(),
+                senha: document.getElementById('senha').value
+            };
+
+            botaoCadastro.disabled = true;
+            botaoCadastro.textContent = 'Cadastrando...';
+            mostrarMensagem('', '');
+
+            try {
+                const resposta = await fetch('http://localhost:8000/usuarios', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(usuario)
+                });
+
+                if (!resposta.ok) {
+                    throw new Error('Nao foi possivel realizar o cadastro.');
+                }
+
+                mostrarMensagem('Cadastro realizado com sucesso.', 'sucesso');
+                formCadastro.reset();
+            } catch (erro) {
+                mostrarMensagem(erro.message, 'erro');
+            } finally {
+                botaoCadastro.disabled = false;
+                botaoCadastro.textContent = 'Cadastrar';
+            }
+        });
+    </script>
+
+</body>
+</html>
